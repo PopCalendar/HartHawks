@@ -15,6 +15,19 @@
     margin: 0;
   }
   .coming-soon h2 span { display: block; color: var(--red); }
+  .shop-lede { margin: 16px auto 28px; max-width: 46ch; color: var(--muted); font-size: 1.1rem; }
+  .shop-btn {
+    display: inline-block;
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-size: 1.15rem;
+    padding: 16px 32px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .shop-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(200,16,46,0.35); color: #fff; }
+  .shop-btn:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -66,7 +79,9 @@
   <div class="container">
     <div class="coming-soon">
       <img src="assets/logo.png" alt="Hart Hawks logo">
-      <h2>Hart Hawks Spirit Wear <span>coming soon!</span></h2>
+      <h2>Hart Hawks Spirit Wear <span>now available!</span></h2>
+      <p class="shop-lede">Hats, tees, hoodies and more. Every order supports Hart Baseball.</p>
+      <a class="btn btn-solid shop-btn" href="https://hart-high-baseball.psappareldesign.com/" target="_blank" rel="noopener">Shop the Team Store &rarr;</a>
     </div>
   </div>
 </div>
