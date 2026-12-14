@@ -1244,3 +1244,22 @@ a.sponsor-card:focus-visible { outline: 3px solid var(--red); outline-offset: 3p
 .sponsor-dot.active::before { background: var(--red); transform: scale(1.2); }
 .sponsor-dot:focus-visible { outline: 2px solid var(--red); border-radius: 50%; }
 @media (max-width: 560px) { .sponsor-stage { height: 140px; } }
+
+/* ---- Footer site map ---- */
+.footer-map { display: flex; flex-wrap: wrap; gap: 28px 56px; }
+.footer-col h4 {
+  font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 0.8rem;
+  letter-spacing: 0.22em; text-transform: uppercase; color: var(--red, #c8102e);
+  margin: 0 0 10px;
+}
+.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.footer-col a { color: #cfcac0; text-decoration: none; }
+.footer-col a:hover, .footer-col a:focus-visible { color: #fff; text-decoration: underline; }
+.footer-col a[aria-current="page"] { color: #fff; font-weight: 600; }
+.footer-bottom {
+  flex-basis: 100%; border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 16px; margin-top: 8px; color: #8d877d; font-size: 0.8rem;
+}
+@media (max-width: 640px) {
+  .footer-map { gap: 24px 40px; }
+}
