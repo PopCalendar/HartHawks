@@ -5,6 +5,15 @@ let currentTeamFilter = 'Varsity';
 const TODAY = new Date();
 let viewDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
 
+// The season runs July 1 – June 30. On July 1 the list below the calendar
+// starts fresh for the new season (change 7 to another month number if needed).
+const SEASON_START_MONTH = 7;
+const SEASON_START = new Date(
+  TODAY.getMonth() + 1 >= SEASON_START_MONTH ? TODAY.getFullYear() : TODAY.getFullYear() - 1,
+  SEASON_START_MONTH - 1, 1);
+const SEASON_END = new Date(SEASON_START.getFullYear() + 1, SEASON_START_MONTH - 1, 1); // exclusive
+const SEASON_LABEL = `${SEASON_START.getFullYear()}–${String(SEASON_END.getFullYear()).slice(2)} Season`;
+
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -138,8 +147,20 @@ function renderList() {
   }
 
   // Today's game counts as upcoming; anything before today is in the past.
+  // Past results only show for the current season (resets every July 1).
   const upcoming = games.filter(x => !x.d || dayKey(x.d) >= TODAY_KEY);
-  const past = games.filter(x => x.d && dayKey(x.d) < TODAY_KEY).reverse();
+  const past = games.filter(x => x.d && dayKey(x.d) < TODAY_KEY && x.d >= SEASON_START).reverse();
+
+  // Season header with the W-L record from the Result column.
+  const seasonGames = games.filter(x => x.d && x.d >= SEASON_START && x.d < SEASON_END);
+  const wins = seasonGames.filter(x => (x.g.Result || '').trim().toUpperCase() === 'W').length;
+  const losses = seasonGames.filter(x => (x.g.Result || '').trim().toUpperCase() === 'L').length;
+  const ties = seasonGames.filter(x => (x.g.Result || '').trim().toUpperCase() === 'T').length;
+  const seasonHead = document.createElement('div');
+  seasonHead.className = 'season-head';
+  seasonHead.innerHTML = `<h3>${SEASON_LABEL}</h3>` +
+    (wins + losses + ties ? `<span class="season-record">Record: ${wins}–${losses}${ties ? '–' + ties : ''}</span>` : '');
+  list.appendChild(seasonHead);
 
   if (upcoming.length) {
     upcoming.forEach(x => list.appendChild(buildTicket(x.g, x.d, false)));
@@ -153,7 +174,7 @@ function renderList() {
   if (past.length) {
     const head = document.createElement('div');
     head.className = 'past-results-head';
-    head.innerHTML = '<h3>Past Results</h3>';
+    head.innerHTML = `<h3>Past Results · ${SEASON_LABEL}</h3>`;
     list.appendChild(head);
     past.forEach(x => list.appendChild(buildTicket(x.g, x.d, true)));
   }
