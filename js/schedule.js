@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     viewDate.setMonth(viewDate.getMonth() + 1);
     render();
   });
+  document.getElementById('printSchedule').addEventListener('click', printSchedule);
   document.getElementById('todayMonth').addEventListener('click', () => {
     viewDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
     render();
@@ -180,4 +181,50 @@ function buildTicket(g, d, isPast) {
     <div class="tag">${g.HomeAway || ''}</div>
   `;
   return ticket;
+}
+
+
+// ---- Print: the selected team's games from today through the next 12 months ----
+function printSchedule() {
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const start = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+  const end = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate());
+  const games = gamesForTeam()
+    .map(g => ({ g, d: parseGameDate(g.Date) }))
+    .filter(x => x.d && x.d >= start && x.d < end)
+    .sort((a, b) => a.d - b.d);
+
+  const longDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const rows = games.map(({ g, d }) => {
+    const away = (g.HomeAway || '').toLowerCase().startsWith('a');
+    return `<tr class="${away ? 'away' : 'home'}">
+      <td>${esc(longDate(d))}</td>
+      <td>${esc(g.Time || 'TBA')}</td>
+      <td>${away ? '@' : 'vs.'} ${esc(g.Opponent || 'TBA')}</td>
+      <td>${esc(g.Location || '')}</td>
+      <td class="ha">${away ? 'Away' : 'Home'}</td>
+    </tr>`;
+  }).join('');
+
+  const sheet = document.getElementById('printSheet');
+  sheet.innerHTML = `
+    <div class="print-head">
+      <img src="assets/logo.png" alt="">
+      <div>
+        <h1>Hart Hawks Baseball · ${esc(currentTeamFilter)} Schedule</h1>
+        <p>${esc(longDate(start))} – ${esc(longDate(end))} · ${games.length} game${games.length === 1 ? '' : 's'}</p>
+      </div>
+    </div>
+    ${games.length
+      ? `<table class="print-table">
+           <thead><tr><th>Date</th><th>Time</th><th>Opponent</th><th>Location</th><th>H/A</th></tr></thead>
+           <tbody>${rows}</tbody>
+         </table>`
+      : '<p>No upcoming games on the schedule yet.</p>'}
+    <p class="print-foot">Home games shaded. Schedule subject to change; check harthighbaseball.com for the latest.</p>`;
+
+  // Wait for the logo so it isn't missing from the printout
+  const logo = sheet.querySelector('img');
+  const go = () => window.print();
+  if (logo && !logo.complete) { logo.onload = go; logo.onerror = go; } else { go(); }
 }
