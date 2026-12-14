@@ -237,3 +237,40 @@ async function fetchFolderImages(folderPath) {
     // Photos are served by the site itself (same address as the pages)
     .map(p => p.split('/').map(encodeURIComponent).join('/'));
 }
+
+// ---- Footer site map: one list of links, added to every page's footer ----
+(function buildFooterMap() {
+  const footer = document.querySelector('.site-footer .container');
+  if (!footer || footer.querySelector('.footer-map')) return;
+  const groups = [
+    ['The Team', [
+      ['Home', 'index.html'], ['Schedule', 'schedule.html'], ['Team', 'team.html'],
+      ['Coaches', 'coaches.html'], ['Stats', 'stats.html']
+    ]],
+    ['Hart Pride', [
+      ['Photo Gallery', 'photo-gallery.html'], ['Press Room', 'press-room.html'],
+      ['Alumni', 'alumni.html'], ['History', 'history.html'],
+      ['Archived Clippings', 'archived-clippings.html']
+    ]],
+    ['Support', [
+      ['Dugout Club', 'dugout-club.html'], ['Gear', 'gear.html']
+    ]]
+  ];
+  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const nav = document.createElement('nav');
+  nav.className = 'footer-map';
+  nav.setAttribute('aria-label', 'Site map');
+  nav.innerHTML = groups.map(([title, links]) => `
+    <div class="footer-col">
+      <h4>${title}</h4>
+      <ul>${links.map(([label, href]) =>
+        `<li><a href="${href}"${href === here ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>
+    </div>`).join('');
+  const social = footer.querySelector('.social-links');
+  footer.insertBefore(nav, social || null);
+
+  const bottom = document.createElement('div');
+  bottom.className = 'footer-bottom';
+  bottom.textContent = `© ${new Date().getFullYear()} Hart Hawks Baseball · William S. Hart High School · Newhall, CA`;
+  footer.appendChild(bottom);
+})();
